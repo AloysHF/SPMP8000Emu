@@ -315,6 +315,69 @@ jobs:
           name: spmp8000-emu-webos
           path: spmp8000-emu-webos-libretro.tar.gz
 
+  build-armhf:
+    name: Build (Linux armhf)
+    runs-on: ubuntu-latest
+    env:
+      RUST_TARGET: armv7-unknown-linux-gnueabihf
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ env.RUST_TARGET }}
+
+      - name: Install ARM cross toolchain
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabihf
+
+      - name: Cache Rust artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          key: release-armhf
+
+      - name: Build libretro core
+        env:
+          CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER: arm-linux-gnueabihf-gcc
+          CC_armv7_unknown_linux_gnueabihf: arm-linux-gnueabihf-gcc
+          AR_armv7_unknown_linux_gnueabihf: arm-linux-gnueabihf-ar
+        run: cargo build -p spmp8000emu-libretro --release --target ${{ env.RUST_TARGET }}
+
+      - name: Verify ELF binary
+        shell: bash
+        run: |
+          arm-linux-gnueabihf-readelf -h target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so
+          arm-linux-gnueabihf-readelf -d target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so
+          # Hard-float ABI marker; absent from soft-float (gnueabi) builds.
+          arm-linux-gnueabihf-readelf -A target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so | grep -i Tag_ABI_VFP_args
+
+      - name: Stage libretro core
+        shell: bash
+        run: |
+          out="libretro/spmp8000-emu-linux-armhf"
+          mkdir -p "$out"
+          cp target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so "$out/spmp8000emu_libretro.so"
+          cp crates/spmp8000emu-libretro/spmp8000emu_libretro.info "$out/"
+          ls -laR "$out"
+
+      - name: Package libretro
+        shell: bash
+        run: |
+          cd libretro
+          tar czf ../spmp8000-emu-linux-armhf-libretro.tar.gz spmp8000-emu-linux-armhf
+          cd ..
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: spmp8000-emu-linux-armhf
+          path: spmp8000-emu-linux-armhf-libretro.tar.gz
+
   build-emulatorjs:
     name: Build EmulatorJS core
     runs-on: ubuntu-latest
@@ -366,7 +429,7 @@ jobs:
 
   release:
     name: Create Release
-    needs: [build, build-android, build-ios, build-webos, build-emulatorjs]
+    needs: [build, build-android, build-ios, build-webos, build-armhf, build-emulatorjs]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
@@ -402,6 +465,8 @@ jobs:
             - **Android**: `spmp8000-emu-android-libretro.tar.gz` (arm64-v8a, armeabi-v7a, x86, x86_64)
             - **iOS**: `spmp8000-emu-ios-libretro.tar.gz` (universal arm64+x86_64 device + arm64 simulator)
             - **webOS**: `spmp8000-emu-webos-libretro.tar.gz` (armv7)
+            - **Linux armhf (ARMv7 hard-float)**: `spmp8000-emu-linux-armhf-libretro.tar.gz`
+              (32-bit armhf RetroArch builds: Debian, Raspberry Pi OS)
 
             ### EmulatorJS core (for the browser)
             - `spmp8000-emu-emulatorjs.zip` contains `cores/spmp8000emu-wasm.data`,
