@@ -320,6 +320,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RUST_TARGET: armv7-unknown-linux-gnueabihf
+      GLIBC_FLOOR: "2.17"
 
     steps:
       - name: Checkout
@@ -330,11 +331,18 @@ jobs:
         with:
           targets: ${{ env.RUST_TARGET }}
 
-      - name: Install ARM cross toolchain
+      - name: Install cargo-zigbuild
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+
+      - name: Install Zig
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabihf libc6-dev-armhf-cross
+          # Zig via the official PyPI wheel; --break-system-packages covers
+          # image bases where pip blocks installs outside a venv.
+          pip3 install --quiet ziglang || pip3 install --quiet --break-system-packages ziglang
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Cache Rust artifacts
         uses: swatinem/rust-cache@v2
@@ -342,19 +350,20 @@ jobs:
           key: release-armhf
 
       - name: Build libretro core
-        env:
-          CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER: arm-linux-gnueabihf-gcc
-          CC_armv7_unknown_linux_gnueabihf: arm-linux-gnueabihf-gcc
-          AR_armv7_unknown_linux_gnueabihf: arm-linux-gnueabihf-ar
-        run: cargo build -p spmp8000emu-libretro --release --target ${{ env.RUST_TARGET }}
+        run: cargo zigbuild -p spmp8000emu-libretro --release --target ${{ env.RUST_TARGET }}.${{ env.GLIBC_FLOOR }}
 
       - name: Verify ELF binary
         shell: bash
         run: |
-          arm-linux-gnueabihf-readelf -h target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so
-          arm-linux-gnueabihf-readelf -d target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so
+          readelf -h target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so
+          readelf -d target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so
           # Hard-float ABI marker; absent from soft-float (gnueabi) builds.
-          arm-linux-gnueabihf-readelf -A target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so | grep -i Tag_ABI_VFP_args
+          readelf -A target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so | grep -i Tag_ABI_VFP_args
+          # glibc floor pinned at 2.17: no newer symbol version may be recorded.
+          if readelf -V target/${ env.RUST_TARGET }/release/libspmp8000emu.so | grep -qE 'GLIBC_2\.(1[8-9]|[2-9][0-9])'; then
+            echo "error: glibc symbol floor above ${ env.GLIBC_FLOOR }" >&2
+            exit 1
+          fi
 
       - name: Stage libretro core
         shell: bash
