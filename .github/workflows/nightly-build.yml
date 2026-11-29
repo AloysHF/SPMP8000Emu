@@ -410,8 +410,8 @@ jobs:
           # Hard-float ABI marker; absent from soft-float (gnueabi) builds.
           readelf -A target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so | grep -i Tag_ABI_VFP_args
           # glibc floor pinned at 2.17: no newer symbol version may be recorded.
-          if readelf -V target/${ env.RUST_TARGET }/release/libspmp8000emu.so | grep -qE 'GLIBC_2\.(1[8-9]|[2-9][0-9])'; then
-            echo "error: glibc symbol floor above ${ env.GLIBC_FLOOR }" >&2
+          if readelf -V target/${{ env.RUST_TARGET }}/release/libspmp8000emu.so | grep -qE 'GLIBC_2\.(1[8-9]|[2-9][0-9])'; then
+            echo "error: glibc symbol floor above ${{ env.GLIBC_FLOOR }}" >&2
             exit 1
           fi
 
