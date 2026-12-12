@@ -13,9 +13,11 @@ RetroArch, loading content, supported features, and controls.
 | Android | arm64-v8a, armeabi-v7a, x86, x86_64 | — | ✅ |
 | iOS | arm64, x86_64, arm64-simulator | — | ✅ |
 | webOS | armv7 | — | ✅ |
+| Switch 1 | aarch64 (libnx) | — | ✅ (see [Switch Libretro Core](Switch-Libretro-Core.md)) |
+| Switch 2 | aarch64 (libounce) | — | ✅ (see [Switch Libretro Core](Switch-Libretro-Core.md)) |
 
-> Android, iOS, and webOS are supported through the libretro core only (use with
-> RetroArch).
+> Android, iOS, webOS, and Switch are supported through the libretro core only
+> (use with RetroArch).
 
 ## Installation
 
