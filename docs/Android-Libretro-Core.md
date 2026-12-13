@@ -11,7 +11,7 @@ The easiest way is to download the core directly from RetroArch's built-in Onlin
 
 1. Open RetroArch
 2. Go to **Main Menu → Online Updater → Core Downloader**
-3. Find and select **SPMP8000 (SPMP8000Emu)**, wait for the download to complete
+3. Find and select **Sunplus - SPMP8000 (SPMP8000Emu)**, wait for the download to complete
 4. Go back to **Main Menu → Load Core** — the SPMP8000 core should appear
 
 To update an installed core:

@@ -1,5 +1,5 @@
 # Software Information
-display_name = "SPMP8000 (SPMP8000Emu)"
+display_name = "Sunplus - SPMP8000 (SPMP8000Emu)"
 authors = "Aloys"
 supported_extensions = "bin"
 corename = "spmp8000emu"

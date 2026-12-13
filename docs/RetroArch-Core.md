@@ -40,7 +40,7 @@ frontend can display the core metadata and supported features.
 
 ## Loading Games
 
-1. Open RetroArch and select **Load Core > SPMP8000 (SPMP8000Emu)**.
+1. Open RetroArch and select **Load Core > Sunplus - SPMP8000 (SPMP8000Emu)**.
 2. Select **Load Content**.
 3. Choose a `.bin` file in NGame1.0 format.
 
