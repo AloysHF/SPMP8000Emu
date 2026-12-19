@@ -751,6 +751,16 @@ jobs:
         with:
           path: artifacts
 
+      - name: Flatten artifacts
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          find artifacts -type f \( \
+            -name '*.tar.gz' -o \
+            -name '*.zip' \
+          \) -exec cp {} release-assets/ \;
+          ls -la release-assets
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
@@ -797,6 +807,6 @@ jobs:
             - `spmp8000-emu-emulatorjs.zip` contains `cores/spmp8000emu-wasm.data`,
               `cores/spmp8000emu-legacy-wasm.data` and `cores/reports/spmp8000emu.json`,
               ready to drop into EmulatorJS's `data/` directory.
-          files: artifacts/**/*
+          files: release-assets/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
