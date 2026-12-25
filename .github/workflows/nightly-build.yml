@@ -773,6 +773,15 @@ jobs:
           # HAVE_VITAGLES=1 is the piglet path RetroArch's own CI builds.
           cp target/armv7-sony-vita-newlibeabihf/release/libspmp8000emu.a \
             retroarch/libretro_vita.a
+          # Apply the shared PS Vita static-core setup patch and generate
+          # the per-core game library configuration header.
+          patch -p1 -d retroarch --batch --forward < .github/psv/psv-static-core.patch
+          cat > retroarch/psv_core_setup.h <<'EOF'
+          #define PSV_CORE_GAME_DIR "ux0:/data/spmp8000"
+          #define PSV_CORE_GAME_EXTENSIONS "bin"
+          #define PSV_CORE_NAME "SPMP8000Emu"
+          #define PSV_CORE_PLAYLIST_FILE "spmp8000.lpl"
+          EOF
           make -C retroarch -f Makefile.vita HAVE_VITAGLES=1 VITA_TITLE_ID=SPMP00001 VITA_TITLE_NAME="SPMP8000Emu RetroArch" -j"$(nproc)"
           ls -la retroarch/retroarch_vita.vpk
 
