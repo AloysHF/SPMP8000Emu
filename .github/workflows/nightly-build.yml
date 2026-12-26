@@ -779,10 +779,10 @@ jobs:
           # Generate the per-core game library configuration header used by
           # the fork's PS Vita static-core setup.
           cat > retroarch/psv_core_setup.h <<'EOF'
-          #define PSV_CORE_GAME_DIR "ux0:/data/spmp8000"
+          #define PSV_CORE_GAME_DIR "ux0:/retrovita/roms/spmp8000emu"
           #define PSV_CORE_GAME_EXTENSIONS "bin"
           #define PSV_CORE_NAME "SPMP8000Emu"
-          #define PSV_CORE_PLAYLIST_FILE "spmp8000.lpl"
+          #define PSV_CORE_PLAYLIST_FILE "spmp8000emu.lpl"
           EOF
           cp res/logo_psv.png retroarch/pkg/vita/assets/ICON0.PNG
           make -C retroarch -f Makefile.vita HAVE_VITAGLES=1 VITA_TITLE_ID=SPMP00001 VITA_TITLE_NAME="SPMP8000Emu RetroArch" -j"$(nproc)"

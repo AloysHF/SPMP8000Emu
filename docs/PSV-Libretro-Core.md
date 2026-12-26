@@ -27,17 +27,18 @@ gives the C cores, for the buildbot's own packaging pipeline.
 2. Download `spmp8000emu_libretro.vpk` from the
    [Releases](https://github.com/AloysHF/SPMP8000Emu/releases) page, copy it to the
    memory card and install it with VitaShell.
-3. Put the game files under `ux0:data/spmp8000/` (one subfolder per game when a title
+3. Put the game files under `ux0:retrovita/roms/spmp8000emu/` (one subfolder per game when a title
    needs several files, e.g. a disc image and its cue sheet). Supported
    extensions: `bin`. Launching RetroArch once also creates the
    folder.
 4. Start RetroArch from the LiveArea bubble. On every startup it ensures the
    needed settings in `ux0:data/retroarch/retroarch.cfg`
    (`video_driver = "gl"`, `always_reload_core_on_run_content = "false"`,
-   `libretro_path = "builtin"`), creates
-   `ux0:data/retroarch/retroarch-salamander.cfg`, and scans `ux0:data/spmp8000/` into
-   the playlist `ux0:data/retroarch/playlists/spmp8000.lpl`.
-5. Open **Playlists -> spmp8000** and choose a game, or use **Load Content**
+   `libretro_path = "builtin"`, `system_directory = "ux0:/retrovita/bios"`),
+   creates
+   `ux0:data/retroarch/retroarch-salamander.cfg`, and scans `ux0:retrovita/roms/spmp8000emu/` into
+   the playlist `ux0:data/retroarch/playlists/spmp8000emu.lpl`.
+5. Open **Playlists -> spmp8000emu** and choose a game, or use **Load Content**
    to browse to the game file directly; the built-in core is used
    automatically.
 
@@ -45,7 +46,7 @@ The VPK's TITLE_ID is `SPMP00001`, so it can be installed alongside the other
 emulator VPKs without replacing them. A single multi-core VPK (salamander
 launcher) is future work, not what these builds produce today.
 
-To add more games later, copy them into `ux0:data/spmp8000/` and restart RetroArch: the
+To add more games later, copy them into `ux0:retrovita/roms/spmp8000emu/` and restart RetroArch: the
 startup scan refreshes the playlist automatically, with no config file or
 playlist JSON to edit.
 
@@ -130,10 +131,10 @@ git clone --branch psv-static-core --depth 1 https://github.com/AloysHF/RetroArc
 cp target/armv7-sony-vita-newlibeabihf/release/libspmp8000emu.a \
   retroarch/libretro_vita.a
 cat > retroarch/psv_core_setup.h <<'EOF'
-#define PSV_CORE_GAME_DIR "ux0:/data/spmp8000"
+#define PSV_CORE_GAME_DIR "ux0:/retrovita/roms/spmp8000emu"
 #define PSV_CORE_GAME_EXTENSIONS "bin"
 #define PSV_CORE_NAME "SPMP8000Emu"
-#define PSV_CORE_PLAYLIST_FILE "spmp8000.lpl"
+#define PSV_CORE_PLAYLIST_FILE "spmp8000emu.lpl"
 EOF
 cp res/logo_psv.png retroarch/pkg/vita/assets/ICON0.PNG
 make -C retroarch -f Makefile.vita HAVE_VITAGLES=1 VITA_TITLE_ID=SPMP00001 VITA_TITLE_NAME="SPMP8000Emu RetroArch" -j"$(nproc)"
