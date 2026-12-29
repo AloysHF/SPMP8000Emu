@@ -67,7 +67,7 @@ pub(crate) fn encode(
         bail!("save-state payload exceeds the decoded size limit");
     }
 
-    let payload = lz4_flex::compress(&decoded);
+    let payload = lz4_flex::block::compress(&decoded);
     if payload.len() > SERIALIZED_SIZE - HEADER_SIZE {
         bail!("save state exceeds the fixed serialization capacity");
     }
@@ -121,8 +121,8 @@ fn decode_value<T: DeserializeOwned>(input: &[u8], expected_content_crc32: u32) 
         bail!("save-state checksum mismatch");
     }
 
-    let decoded =
-        lz4_flex::decompress(payload, decoded_len).context("failed to decompress save state")?;
+    let decoded = lz4_flex::block::decompress(payload, decoded_len)
+        .context("failed to decompress save state")?;
     codec()
         .with_limit(MAX_DECODED_SIZE as u64)
         .deserialize(&decoded)
@@ -155,7 +155,7 @@ mod tests {
             number: 42,
         };
         let decoded = codec().serialize(&value).unwrap();
-        let payload = lz4_flex::compress(&decoded);
+        let payload = lz4_flex::block::compress(&decoded);
         let mut output = vec![0u8; HEADER_SIZE + payload.len()];
         output[..8].copy_from_slice(MAGIC);
         output[8..12].copy_from_slice(&VERSION.to_le_bytes());

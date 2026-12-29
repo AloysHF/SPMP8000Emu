@@ -23,7 +23,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 bincode = "1"
 crc32fast = "1"
-lz4_flex = "0.14"
+lz4_flex = "1.0"
 # Standalone frontend dependencies
 minifb = "0.29"
 gilrs = "0.11"
