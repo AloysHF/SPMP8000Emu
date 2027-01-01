@@ -12,6 +12,7 @@ use spmp8000emu_core::config::CoreConfig;
 use spmp8000emu_core::emulator::Emulator;
 
 mod audio_output;
+mod launcher;
 mod standalone;
 
 use audio_output::AudioOutput;
@@ -86,6 +87,16 @@ mod screen {
 }
 
 fn main() -> Result<()> {
+    // Bare executable (for example a Windows double-click) opens the shared
+    // launcher instead of printing a CLI error into a console that vanishes.
+    // Any argument keeps the existing command-line behaviour unchanged.
+    if std::env::args_os().len() == 1 {
+        return launcher::run();
+    }
+    run_cli()
+}
+
+fn run_cli() -> Result<()> {
     let cli = Cli::parse_args();
 
     // Initialize logging

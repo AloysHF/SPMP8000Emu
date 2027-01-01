@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 spmp8000emu-core.workspace = true
+emu-shell = { workspace = true }
 anyhow.workspace = true
 log.workspace = true
 clap = { version = "4", features = ["derive"] }
