@@ -47,7 +47,12 @@ ARM-based CPU and HLE system API.
 ### Standalone Mode
 
 Download the latest binary from the
-[Releases](https://github.com/AloysHF/SPMP8000Emu/releases) page and run:
+[Releases](https://github.com/AloysHF/SPMP8000Emu/releases) page.
+
+Running `spmp8000-emu` without any arguments opens a GUI launcher (pick a
+`.bin` game file, or drag it in; preview and copy the equivalent command line,
+and add extra CLI arguments via a picker with completions and live validation).
+Passing any argument keeps the command-line behaviour below unchanged.
 
 ```bash
 spmp8000-emu path/to/game.bin
